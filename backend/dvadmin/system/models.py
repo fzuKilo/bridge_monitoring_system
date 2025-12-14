@@ -8,8 +8,9 @@ from django.db import models
 from django.core.exceptions import ObjectDoesNotExist, ValidationError
 from application import dispatch
 from dvadmin.utils.models import CoreModel, table_prefix, get_custom_app_models
+from django.conf import settings as django_settings
 
-
+# 角色表（职位）
 class Role(CoreModel):
     name = models.CharField(max_length=64, verbose_name="角色名称", help_text="角色名称")
     key = models.CharField(max_length=64, unique=True, verbose_name="权限字符", help_text="权限字符")
@@ -22,6 +23,368 @@ class Role(CoreModel):
         verbose_name_plural = verbose_name
         ordering = ("sort",)
 
+
+# 大屏示例数据表
+# 示例大屏单个数据
+class DashboardBaseData(CoreModel):
+    video_strain_gauge_online = models.IntegerField(verbose_name="视频应变计在线数量", help_text="视频应变计在线数量")
+    video_strain_gauge_offline = models.IntegerField(verbose_name="视频应变计离线数量", help_text="视频应变计离线数量")
+    smart_cable_online = models.IntegerField(verbose_name="智能索在线数量", help_text="智能索在线数量")
+    smart_cable_offline = models.IntegerField(verbose_name="智能索离线数量", help_text="智能索离线数量")
+    strain_sensor_online = models.IntegerField(verbose_name="应变传感器在线数量", help_text="应变传感器在线数量")
+    strain_sensor_offline = models.IntegerField(verbose_name="应变传感器离线数量", help_text="应变传感器离线数量")
+    environment_temperature = models.FloatField(verbose_name="环境温度", help_text="环境温度")
+    environment_humidity = models.FloatField(verbose_name="环境空气湿度", help_text="环境空气湿度")
+    environment_wind_direction = models.CharField(max_length=64, verbose_name="环境风向", help_text="环境风向")
+    environment_wind_speed = models.FloatField(verbose_name="环境风速", help_text="环境风速")
+    health_score = models.FloatField(verbose_name="健康评分", help_text="健康评分")
+
+    class Meta:
+        db_table = table_prefix + "dashboard_basedata"
+        verbose_name = "示例大屏单个数据"
+        verbose_name_plural = verbose_name
+        ordering = ("-create_datetime",)  # 假设 CoreModel 中有 created_at 字段，按创建时间倒序排列
+
+    def __str__(self):
+        return f"Dashboard Data ({self.id})"
+
+
+# 传感器警示区位统计
+class SensorAlertLocation(CoreModel):
+    side_span_section = models.IntegerField(
+        verbose_name="边跨截面",
+        help_text="边跨截面示警数量",
+        default=0
+    )
+    mid_span_section = models.IntegerField(
+        verbose_name="中跨截面",
+        help_text="中跨截面示警数量",
+        default=0
+    )
+    pier = models.IntegerField(
+        verbose_name="桥墩",
+        help_text="桥墩示警数量",
+        default=0
+    )
+    arch_section = models.IntegerField(
+        verbose_name="拱肋截面",
+        help_text="拱肋截面示警数量",
+        default=0
+    )
+
+    class Meta:
+        db_table = table_prefix + "sensor_alert_location"
+        verbose_name = "传感器示警区位统计"
+        verbose_name_plural = verbose_name
+        ordering = ("-create_datetime",)  # 假设 CoreModel 中有 created_at 字段
+
+    def __str__(self):
+        return f"Sensor Alert Location ({self.id})"
+
+
+# 传感器三个折线图
+# 视频位移计
+class VideoDisplacementChart(CoreModel):
+    monitoring_point = models.CharField(
+        max_length=128,
+        verbose_name="监测点",
+        help_text="监测点名称"
+    )
+    timestamp = models.DateTimeField(
+        verbose_name="时间",
+        help_text="记录时间"
+    )
+    displacement_change = models.FloatField(
+        verbose_name="位移变化",
+        help_text="位移变化值"
+    )
+
+    class Meta:
+        db_table = table_prefix + "video_displacement_chart"
+        verbose_name = "视频位移计折线图"
+        verbose_name_plural = verbose_name
+        ordering = ("timestamp",)  # 按时间升序排列
+
+    def __str__(self):
+        return f"Monitoring Point: {self.monitoring_point}, Time: {self.timestamp}, Displacement Change: {self.displacement_change}"
+
+
+# 应变传感器
+class StrainSensorChart(CoreModel):
+    monitoring_point = models.CharField(
+        max_length=128,
+        verbose_name="监测点",
+        help_text="监测点名称"
+    )
+    timestamp = models.DateTimeField(
+        verbose_name="时间",
+        help_text="记录时间"
+    )
+    temperature_celsius = models.FloatField(
+        verbose_name="摄氏度",
+        help_text="温度值（摄氏度）",
+        null=True, blank=True
+    )
+    Stress_changes=models.FloatField(
+        verbose_name="应力变化值",
+        help_text="应力变化值（Mpa）",
+        null=True, blank=True
+    )
+
+    class Meta:
+        db_table = table_prefix + "strain_sensor_chart"
+        verbose_name = "应变传感器折线图"
+        verbose_name_plural = verbose_name
+        ordering = ("timestamp",)  # 按时间升序排列
+
+    def __str__(self):
+        return f"Monitoring Point: {self.monitoring_point}, Time: {self.timestamp}, Temperature: {self.temperature_celsius}°C"
+
+
+# 智能索
+class SmartCableChart(CoreModel):
+    monitoring_point = models.CharField(
+        max_length=128,
+        verbose_name="监测点",
+        help_text="监测点名称"
+    )
+    timestamp = models.DateTimeField(
+        verbose_name="时间",
+        help_text="记录时间"
+    )
+    cable_force_kn = models.FloatField(
+        verbose_name="索力（kN）",
+        help_text="索力值（单位：千牛，kN）",
+        null=True, blank=True
+    )
+    wavelength=models.FloatField(
+        verbose_name="波长（kN）",
+        help_text="波长值（单位：μm）",
+        null=True, blank=True
+    )
+
+    class Meta:
+        db_table = table_prefix + "smart_cable_chart"
+        verbose_name = "智能索折线图"
+        verbose_name_plural = verbose_name
+        ordering = ("timestamp",)  # 按时间升序排列
+
+    def __str__(self):
+        return f"Monitoring Point: {self.monitoring_point}, Time: {self.timestamp}, Cable Force: {self.cable_force_kn} kN"
+
+#统计报表部分#########################################################################################
+class Statisticalreport(CoreModel):
+    """
+    用于存储监测数据的模型
+    """
+    device_type = models.ForeignKey(
+        to="SensorType",
+        on_delete=models.PROTECT,
+        verbose_name="传感器类型",
+        help_text="传感器类型",
+        db_constraint=False,
+        null=True,
+        blank=True,
+    )
+
+    monitoring_point = models.ForeignKey(
+        to="sensor",
+        on_delete=models.PROTECT,
+        verbose_name="监测点",
+        help_text="监测点",
+        db_constraint=False,
+        null=True,
+        blank=True,
+    )
+
+    mean_value = models.FloatField(
+        verbose_name="均值",
+        help_text="均值",
+        null=True,
+        blank=True
+    )
+
+    variance = models.FloatField(
+        verbose_name="方差",
+        help_text="方差",
+        null=True,
+        blank=True
+    )
+
+    statistical_time = models.DateField(
+        verbose_name="统计时间",
+        help_text="统计时间"
+    )
+
+    remark = models.TextField(
+        verbose_name="备注",
+        help_text="备注",
+        max_length=200,
+        null=True,
+        blank=True
+    )
+
+    class Meta:
+        """
+        元数据类，用于定义模型的元信息
+        """
+        db_table = table_prefix + "Statistical-report"  # 定义数据库表名
+        verbose_name = "监测数据"  # 定义模型的可读名称（单数形式）
+        verbose_name_plural = verbose_name  # 定义模型的可读名称（复数形式）
+        ordering = ("-create_datetime",)  # 按创建时间倒序排列（假设 CoreModel 中有 create_datetime 字段）
+
+    def __str__(self):
+        """
+        返回模型的字符串表示，用于在 Django 管理后台等地方显示模型的友好名称
+        """
+        return f"Statistical report ({self.id})"
+
+# 今日预警数值
+class TodayAlertStatistics(CoreModel):
+    alert_time = models.DateTimeField(
+        verbose_name="预警时间",
+        help_text="预警发生的时间"
+    )
+    sensor_type = models.CharField(
+        max_length=128,
+        verbose_name="传感器类型",
+        help_text="传感器类型名称"
+    )
+    monitoring_point = models.CharField(
+        max_length=128,
+        verbose_name="测点",
+        help_text="测点名称"
+    )
+    alert_value = models.FloatField(
+        verbose_name="预警数值",
+        help_text="预警时的数值"
+    )
+
+    class Meta:
+        db_table = table_prefix + "today_alert_statistics"
+        verbose_name = "今日预警情况统计"
+        verbose_name_plural = verbose_name
+        ordering = ("-alert_time",)  # 按预警时间降序排列
+
+    def __str__(self):
+        return f"Alert Time: {self.alert_time}, Sensor Type: {self.sensor_type}, Monitoring Point: {self.monitoring_point}, Alert Value: {self.alert_value}"
+
+
+# 传感器类型表
+class SensorType(CoreModel):
+    name = models.CharField(max_length=64, verbose_name="传感器类型", help_text="传感器类型")
+    point = models.IntegerField(verbose_name="类型编码", help_text="类型编码", unique=True)  # 添加唯一约束
+    up = models.IntegerField(verbose_name="测量阈值上限", help_text="测量阈值上限")
+    down = models.IntegerField(verbose_name="测量阈值下限", help_text="测量阈值下限")
+    unit = models.CharField(max_length=64, verbose_name="单位", help_text="单位")
+    transmission = models.CharField(max_length=64, verbose_name="传输方式", help_text="传输方式")
+    maintenance = models.CharField(max_length=64, verbose_name="维护单位", help_text="维护单位")
+    # parameter = models.JSONField(
+    #     verbose_name="产品参数",
+    #     help_text="产品参数",
+    #     default=dict,
+    #     blank=True,
+    #     null=True
+    # )
+    class Meta:
+        db_table = table_prefix + "sensortype"
+        verbose_name = "传感器类型表"
+        verbose_name_plural = verbose_name
+        ordering = ("point",)
+
+# 阈值管理表
+class threshold(CoreModel):
+    sensortype = models.ForeignKey(
+        to="SensorType",
+        on_delete=models.PROTECT,
+        verbose_name="传感器类型",
+        help_text="传感器类型",
+        db_constraint=False,
+        null=True,
+        blank=True,
+    )
+    point = models.IntegerField(verbose_name="测点编码", help_text="测点编码")
+    oneup = models.IntegerField(verbose_name="一级阈值上限", help_text="一级阈值上限")
+    onedown = models.IntegerField(verbose_name="一级阈值下限", help_text="一级阈值下限")
+    twoup = models.IntegerField(verbose_name="二级阈值上限", help_text="二级阈值上限")
+    twodown = models.IntegerField(verbose_name="二级阈值下限", help_text="二级阈值下限")
+    threeup = models.IntegerField(verbose_name="三级阈值上限", help_text="三级阈值上限")
+    threedown = models.IntegerField(verbose_name="三级阈值下限", help_text="三级阈值下限")
+    theory = models.IntegerField(verbose_name="理论值", help_text="理论值")
+    experiment = models.IntegerField(verbose_name="实验值", help_text="实验值")
+
+    class Meta:
+        db_table = table_prefix + "threshold"
+        verbose_name = "阈值管理表"
+        verbose_name_plural = verbose_name
+        ordering = ("point",)
+
+# 传感器信息表
+class sensor(CoreModel):
+    # 将 name 字段改为外键，关联到 sensortype 表
+    sensortype = models.ForeignKey(
+        to="SensorType",
+        on_delete=models.PROTECT,
+        verbose_name="传感器类型",
+        help_text="传感器类型",
+        db_constraint=False,
+        null=True,
+        blank=True,
+    )
+    point = models.CharField(max_length=255,verbose_name="监测点", help_text="监测点")
+    unit = models.CharField(max_length=64, verbose_name="单位", help_text="单位")
+    time = models.DateField(verbose_name="安装时间", help_text="安装时间")
+    state_CHOICES = (
+        (0, "正常"),
+        (1, "异常"),
+    )
+    state = models.IntegerField(
+        choices=state_CHOICES, default=0, verbose_name="设备状态", null=True, blank=True, help_text="设备状态"
+    )
+
+    class Meta:
+        db_table = table_prefix + "sensor"
+        verbose_name = "传感器信息表"
+        verbose_name_plural = verbose_name
+        # 默认排序
+        ordering = ("point",)
+
+#项目信息表
+class Project(CoreModel):
+    PROJECT_STATUS_CHOICES = (
+        (0, "筹备中"),
+        (1, "进行中"),
+        (2, "竣工"),
+        (3, "暂停中"),
+    )
+    LANE_TYPE_CHOICES = (
+        (1, "单向双车道"),
+        (2, "双向四车道"),
+        (3, "双向六车道"),
+        (4, "双向八车道"),
+    )
+    name = models.CharField(max_length=255, verbose_name="项目名称", help_text="项目名称", db_index=True)
+    status = models.IntegerField(choices=PROJECT_STATUS_CHOICES, default=0, verbose_name="项目状态", help_text="项目状态")
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name="经度", help_text="经度")
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, verbose_name="纬度", help_text="纬度")
+    total_length = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="大桥全长", help_text="单位：米")
+    river_length=models.DecimalField(max_digits=10, decimal_places=2, verbose_name="跨越龙江桥体长", help_text="单位：米")
+    lane_type = models.IntegerField(choices=LANE_TYPE_CHOICES, verbose_name="车道类型", help_text="车道类型")
+    design_speed = models.IntegerField(verbose_name="设计行车速度", help_text="单位：km/h")
+    address = models.CharField(max_length=512, verbose_name="项目地址", help_text="项目地址")
+    description = models.TextField(verbose_name="项目简介", help_text="项目简介", null=True, blank=True)
+    bridge_image = models.CharField(max_length=255, verbose_name="项目图片",
+                                    help_text="项目图片路径",
+                                    null=True, blank=True)
+
+
+    class Meta:
+        verbose_name = "项目信息表"
+        verbose_name_plural = verbose_name
+        ordering = ['-create_datetime']
+
+    def __str__(self):
+        return self.name
 
 class CustomUserManager(UserManager):
 
@@ -36,7 +399,7 @@ class CustomUserManager(UserManager):
             user.delete()
             raise ValidationError("角色`管理员`不存在, 创建失败, 请先执行python manage.py init")
 
-
+# 用户表（用户账号信息）
 class Users(CoreModel, AbstractUser):
     username = models.CharField(max_length=150, unique=True, db_index=True, verbose_name="用户账号",
                                 help_text="用户账号")
@@ -102,7 +465,7 @@ class Post(CoreModel):
         verbose_name_plural = verbose_name
         ordering = ("sort",)
 
-
+# 部门表
 class Dept(CoreModel):
     name = models.CharField(max_length=64, verbose_name="部门名称", help_text="部门名称")
     key = models.CharField(max_length=64, unique=True, null=True, blank=True, verbose_name="关联字符", help_text="关联字符")
@@ -147,7 +510,7 @@ class Dept(CoreModel):
         verbose_name_plural = verbose_name
         ordering = ("sort",)
 
-
+# 菜单表（功能按键）
 class Menu(CoreModel):
     parent = models.ForeignKey(
         to="Menu",
@@ -215,7 +578,7 @@ class MenuField(CoreModel):
         verbose_name = "菜单字段表"
         verbose_name_plural = verbose_name
         ordering = ("id",)
-
+# 权限表
 class FieldPermission(CoreModel):
     role = models.ForeignKey(to='Role', on_delete=models.CASCADE, verbose_name='角色', db_constraint=False)
     field = models.ForeignKey(to='MenuField', on_delete=models.CASCADE,related_name='menu_field', verbose_name='字段', db_constraint=False)
@@ -394,6 +757,8 @@ class OperationLog(CoreModel):
         ordering = ("-create_datetime",)
 
 
+
+
 def media_file_name(instance, filename):
     h = instance.md5sum
     basename, ext = os.path.splitext(filename)
@@ -440,6 +805,122 @@ class FileList(CoreModel):
         verbose_name_plural = verbose_name
         ordering = ("-create_datetime",)
 
+
+def project_media_path(instance, filename):
+    """
+    生成项目档案文件的保存路径（确保每个项目的文件都保存在单独的目录中）
+    """
+    import time
+    from pathlib import Path
+    
+    # 确保有项目编号
+    project_code = getattr(instance, 'project_code', 'default')
+    
+    # 创建以项目编号为名的子目录
+    subdir = f"projectarchives/{project_code}"
+    
+    # 添加时间戳前缀，避免文件名冲突
+    timestamp = int(time.time())
+    
+    # 保留原始文件扩展名
+    ext = Path(filename).suffix
+    
+    # 如果文件名已经包含扩展名，则只使用文件名的基本部分
+    base_name = Path(filename).stem
+    
+    # 最终的文件名格式：{时间戳}_{原始文件名}{扩展名}
+    return f"{subdir}/{timestamp}_{base_name}{ext}"
+
+class ProjectArchive(CoreModel):
+    FILE_TYPE_CHOICES = (
+        (0, '设计图纸'),
+        (1, '定期巡检报告'),
+        (2, '监测方案'),
+        (3, '规范标准'),
+    )
+    UPLOAD_METHOD_CHOICES = (
+        (0, '默认上传'),
+        (1, '文件选择器上传'),
+    )
+
+    # 基础信息
+    project_code = models.CharField(max_length=50, verbose_name="项目编号", help_text="项目唯一标识码")
+    document_title = models.CharField(max_length=200, verbose_name="文档标题", help_text="文件显示名称")
+
+    # 文件核心字段
+    original_file = models.FileField(
+        upload_to=project_media_path,
+        verbose_name="原始文件",
+        help_text="上传的原始文件"
+    )
+    file_url = models.CharField(max_length=255, blank=True, verbose_name="访问地址", help_text="文件访问URL")
+
+    # 文件特征信息
+    md5sum = models.CharField(max_length=36, blank=True, verbose_name="文件指纹", help_text="MD5校验和")
+    file_size = models.PositiveIntegerField(default=0, verbose_name="文件大小", help_text="字节数")
+    mime_type = models.CharField(max_length=100, blank=True, verbose_name="媒体类型", help_text="MIME类型")
+
+    # 业务属性
+    file_type = models.SmallIntegerField(
+        choices=FILE_TYPE_CHOICES,
+        verbose_name="文件类型",
+        help_text="选择文件所属业务分类"
+    )
+    version = models.CharField(max_length=20, default="1.0", verbose_name="文档版本", help_text="版本号格式：x.y.z")
+    effective_date = models.DateField(verbose_name="生效日期", help_text="文件正式生效日期")
+    is_confidential = models.BooleanField(default=False, verbose_name="是否保密", help_text="机密文件标记")
+
+    # 系统信息
+    upload_method = models.SmallIntegerField(
+        choices=UPLOAD_METHOD_CHOICES,
+        default=0,
+        verbose_name="上传方式"
+    )
+    storage_engine = models.CharField(
+        max_length=50,
+        default='local',
+        verbose_name="存储引擎",
+        help_text="文件存储位置/方式"
+    )
+
+    def save(self, *args, **kwargs):
+        """自动计算文件属性"""
+        if not self.md5sum or not self.file_size:
+            self.original_file.seek(0)
+            content = self.original_file.read()
+
+            # 计算MD5
+            if not self.md5sum:
+                self.md5sum = hashlib.md5(content).hexdigest()
+
+            # 获取文件大小
+            if not self.file_size:
+                self.file_size = len(content)
+
+            # 自动生成访问地址
+            self.file_url = os.path.join(
+                django_settings.MEDIA_URL,  # 自动使用项目配置的MEDIA_URL
+                project_media_path(self, self.original_file.name)
+            )
+
+            # 识别MIME类型
+            if not self.mime_type:
+                self.mime_type = magic.from_buffer(content, mime=True)
+
+        super().save(*args, **kwargs)
+
+    class Meta:
+        db_table = "projectarchive"  # 实际表名按需添加前缀
+        verbose_name = "项目档案"
+        verbose_name_plural = "项目档案库"
+        ordering = ("-effective_date", "-create_datetime")
+        indexes = [
+            models.Index(fields=['project_code', 'file_type']),
+            models.Index(fields=['md5sum']),
+        ]
+
+    def __str__(self):
+        return f"{self.get_file_type_display()} - {self.document_title}（v{self.version}）"
 
 class Area(CoreModel):
     name = models.CharField(max_length=100, verbose_name="名称", help_text="名称")
@@ -648,3 +1129,5 @@ class DownloadCenter(CoreModel):
         verbose_name = "下载中心"
         verbose_name_plural = verbose_name
         ordering = ("-create_datetime",)
+
+

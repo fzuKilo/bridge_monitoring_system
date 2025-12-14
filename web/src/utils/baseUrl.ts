@@ -47,6 +47,16 @@ export const getBaseURL = function (url: null | string = null, isHost: null | bo
 
 export const getWsBaseURL = function () {
 	let baseURL = import.meta.env.VITE_API_URL as any;
+	
+	console.log('原始baseURL:', baseURL);
+	
+	// 针对本地开发环境，固定WebSocket地址
+	if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+		// 使用当前主机和8003端口（Daphne WebSocket专用端口）
+		const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+		return `${wsProtocol}//${window.location.hostname}:8003/`;
+	}
+	
 	let param = baseURL.split('/')[3] || '';
 	// @ts-ignore
 	if (pluginsAll && pluginsAll.indexOf('dvadmin3-tenants-web') !== -1 && (!param || baseURL.startsWith('/'))) {
@@ -76,5 +86,7 @@ export const getWsBaseURL = function () {
 		// https 也默认会被替换成 wss
 		baseURL = baseURL.replace('http', 'ws');
 	}
+	
+	console.log('处理后的WebSocket baseURL:', baseURL);
 	return baseURL;
 };

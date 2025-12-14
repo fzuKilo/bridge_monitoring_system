@@ -25,7 +25,7 @@
 		<el-form-item class="login-animation3" v-if="isShowCaptcha" prop="captcha">
 			<el-col :span="15">
 				<el-input type="text" maxlength="4" :placeholder="$t('message.account.accountPlaceholder3')"
-					v-model="ruleForm.captcha" clearable autocomplete="off">
+					v-model="ruleForm.captcha" clearable autocomplete="off" @change="handleCaptchaInput">
 					<template #prefix>
 						<el-icon class="el-input__icon"><ele-Position /></el-icon>
 					</template>
@@ -33,8 +33,8 @@
 			</el-col>
 			<el-col :span="1"></el-col>
 			<el-col :span="8">
-				<el-button class="login-content-captcha">
-					<el-image :src="ruleForm.captchaImgBase" @click="refreshCaptcha" />
+				<el-button class="login-content-captcha" @click="refreshCaptcha">
+					<el-image :src="ruleForm.captchaImgBase" />
 				</el-button>
 			</el-col>
 		</el-form-item>
@@ -135,17 +135,23 @@ export default defineComponent({
 		const applyBtnClick = async () => {
 			window.open(getBaseURL('/api/system/apply_for_trial/'));
 		};
-    const refreshCaptcha = async () => {
-			state.ruleForm.captcha=''
+		const handleCaptchaInput = (value: string) => {
+			state.ruleForm.captcha = value.toLowerCase();
+		};
+		const refreshCaptcha = async () => {
+			state.ruleForm.captcha = '';
 			loginApi.getCaptcha().then((ret: any) => {
 				state.ruleForm.captchaImgBase = ret.data.image_base;
 				state.ruleForm.captchaKey = ret.data.key;
+			}).catch((err: any) => {
+				errorMessage("获取验证码失败，请尝试刷新页面");
 			});
 		};
 		const loginClick = async () => {
 			if (!formRef.value) return
 			await formRef.value.validate((valid: any) => {
 				if (valid) {
+					state.ruleForm.captcha = state.ruleForm.captcha.toLowerCase();
 					loginApi.login({ ...state.ruleForm, password: Md5.hashStr(state.ruleForm.password) }).then((res: any) => {
 						if (res.code === 2000) {
               const {data} = res
@@ -253,7 +259,7 @@ export default defineComponent({
 		cursor: pointer;
 
 		&:hover {
-			color: #909399;
+			color: #ffd66f;
 		}
 	}
 

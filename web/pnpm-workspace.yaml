@@ -1,0 +1,4 @@
+ignoredBuiltDependencies:
+  - go-view
+  - vue-demi
+  - vue3-sketch-ruler

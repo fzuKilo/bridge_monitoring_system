@@ -1,7 +1,9 @@
 <template>
 	<div class="layout-logo" v-if="setShowLogo" @click="onThemeConfigChange">
-		<img :src="siteLogo" class="layout-logo-medium-img" />
-		<span style="font-size: x-large">{{ getSystemConfig['login.site_title'] || themeConfig.globalTitle }}</span>
+		<div class="layout-logo__text">
+			<span class="layout-logo__title">桥梁健康监测系统</span><br>
+			<span class="layout-logo__subtitle">Bridge Health Monitoring System</span>
+		</div>
 	</div>
 	<div class="layout-logo-size" v-else @click="onThemeConfigChange">
 		<img :src="siteLogo" class="layout-logo-size-img" />
@@ -48,15 +50,16 @@ const siteLogo = computed(() => {
 <style scoped lang="scss">
 .layout-logo {
 	width: 220px;
-	height: 50px;
+	height: 80px;
 	display: flex;
 	align-items: center;
-	justify-content: center;
+	justify-content: flex-start;
 	box-shadow: rgb(0 21 41 / 2%) 0px 1px 4px;
-	color: var(--el-color-primary);
+	color:white;
 	font-size: 16px;
 	cursor: pointer;
 	animation: logoAnimation 0.3s ease-in-out;
+	padding-left: 15px; /* 距离左边边界 20px */
 
 	span {
 		white-space: nowrap;
@@ -69,9 +72,23 @@ const siteLogo = computed(() => {
 		}
 	}
 
-	&-medium-img {
-		width: 40px;
-		margin-right: 5px;
+	&__text {
+		flex-direction: column;
+		/* 垂直排列 */
+		justify-content: center;
+		align-items: center;
+		
+	}
+
+	&__title {
+		font-size: 18px;
+		/* 较大的字体 */
+	}
+
+	&__subtitle {
+		font-size: 10px;
+		/* 较小的字体 */
+		/* 较淡的颜色 */
 	}
 }
 

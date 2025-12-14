@@ -33,43 +33,67 @@ const websocket: socket = {
             // message.warning('websocket认证失败')
             return null
         }
-        const wsUrl = `${getWsBaseURL()}ws/${token}/`
-        websocket.websocket = new WebSocket(wsUrl)
-        websocket.websocket.onmessage = (e: any) => {
-            if (receiveMessage) {
-                receiveMessage(e)
+        
+        try {
+            // 获取WebSocket服务地址
+            const wsUrl = `${getWsBaseURL()}ws/${token}/`
+            console.log('WebSocket连接地址:', wsUrl)
+            
+            // 创建WebSocket连接
+            websocket.websocket = new WebSocket(wsUrl)
+            
+            // 消息接收处理
+            websocket.websocket.onmessage = (e: any) => {
+                if (receiveMessage) {
+                    receiveMessage(e)
+                }
             }
-        }
-        websocket.websocket.onclose = (e: any) => {
-            websocket.socket_open = false
-            useUserInfo().setWebSocketState(websocket.socket_open);
-            // 需要重新连接
-            if (websocket.is_reonnect) {
-                websocket.reconnect_timer = setTimeout(() => {
-                    // 超过重连次数
-                    if (websocket.reconnect_current > websocket.reconnect_count) {
-                        clearTimeout(websocket.reconnect_timer)
-                        websocket.is_reonnect = false
-                        websocket.socket_open = false
-                        useUserInfo().setWebSocketState(websocket.socket_open);
-                        return
-                    }
-                    // 记录重连次数
-                    websocket.reconnect_current++
-                    websocket.reconnect()
-                }, websocket.reconnect_interval)
+            
+            // 连接关闭处理
+            websocket.websocket.onclose = (e: any) => {
+                console.log('WebSocket连接关闭:', e)
+                websocket.socket_open = false
+                useUserInfo().setWebSocketState(websocket.socket_open);
+                // 需要重新连接
+                if (websocket.is_reonnect) {
+                    websocket.reconnect_timer = setTimeout(() => {
+                        // 超过重连次数
+                        if (websocket.reconnect_current > websocket.reconnect_count) {
+                            clearTimeout(websocket.reconnect_timer)
+                            websocket.is_reonnect = false
+                            websocket.socket_open = false
+                            useUserInfo().setWebSocketState(websocket.socket_open);
+                            message.warning(`WebSocket连接已断开，请刷新页面重试`)
+                            return
+                        }
+                        // 记录重连次数
+                        console.log(`WebSocket尝试第${websocket.reconnect_current}次重连`)
+                        websocket.reconnect_current++
+                        websocket.reconnect()
+                    }, websocket.reconnect_interval)
+                }
             }
+            
+            // 连接成功
+            websocket.websocket.onopen = function () {
+                console.log('WebSocket连接成功')
+                websocket.socket_open = true
+                useUserInfo().setWebSocketState(websocket.socket_open);
+                websocket.is_reonnect = true
+                websocket.reconnect_current = 1 // 重置重连计数
+                // 开启心跳
+                websocket.heartbeat()
+            }
+            
+            // 连接发生错误
+            websocket.websocket.onerror = function (error: Event) {
+                console.error('WebSocket连接错误:', error)
+                message.error('WebSocket连接失败，部分功能可能无法正常使用')
+            }
+        } catch (error) {
+            console.error('WebSocket初始化错误:', error)
+            message.error('WebSocket初始化失败')
         }
-        // 连接成功
-        websocket.websocket.onopen = function () {
-            websocket.socket_open = true
-            useUserInfo().setWebSocketState(websocket.socket_open);
-            websocket.is_reonnect = true
-            // 开启心跳
-            websocket.heartbeat()
-        }
-        // 连接发生错误
-        websocket.websocket.onerror = function () { }
     },
     heartbeat: () => {
         websocket.hearbeat_timer && clearInterval(websocket.hearbeat_timer)
@@ -82,6 +106,12 @@ const websocket: socket = {
         }, websocket.hearbeat_interval)
     },
     send: (data:string, callback = null) => {
+        // 检查WebSocket是否存在
+        if (!websocket.websocket) {
+            console.error('WebSocket未初始化')
+            return
+        }
+        
         // 开启状态直接发送
         if (websocket.websocket.readyState === websocket.websocket.OPEN) {
             websocket.websocket.send(JSON.stringify(data))
@@ -89,21 +119,20 @@ const websocket: socket = {
             callback && callback()
         } else {
             clearInterval(websocket.hearbeat_timer)
-            // message({
-            //     type: 'warning',
-            //     message: 'socket链接已断开',
-            //     duration: 1000,
-            // })
+            console.warn('WebSocket未连接，无法发送消息')
             websocket.socket_open = false
             useUserInfo().setWebSocketState(websocket.socket_open);
         }
     },
     close: () => {
+        if (!websocket.websocket) return
+        
         websocket.is_reonnect = false
         websocket.websocket.close()
         websocket.websocket = null;
         websocket.socket_open = false
         useUserInfo().setWebSocketState(websocket.socket_open);
+        console.log('WebSocket连接已关闭')
     },
     /**
      * 重新连接

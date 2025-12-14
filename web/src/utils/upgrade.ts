@@ -28,8 +28,14 @@ export async function checkVersion(){
         // 开发环境无需校验前端版本
         return
     }
+    
     // 获取线上版本号 t为时间戳，防止缓存
-    await axios.get(`${import.meta.env.VITE_PUBLIC_PATH}${VERSION_FILE_NAME}?t=${new Date().getTime()}`).then(res => {
+    // 使用ESM兼容方式获取环境变量
+    const vitePublicPath = typeof process !== 'undefined' && process.env && process.env.VITE_PUBLIC_PATH 
+                         ? process.env.VITE_PUBLIC_PATH 
+                         : './';
+                         
+    await axios.get(`${vitePublicPath}${VERSION_FILE_NAME}?t=${new Date().getTime()}`).then(res => {
         const {status, data} = res || {}
         if (status === 200) {
             // 获取当前版本号

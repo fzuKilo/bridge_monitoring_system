@@ -54,8 +54,15 @@ export default {
                     form: {
                         afterSubmit(ctx: any) {
                             // 增加crud提示
-                            if (ctx.res.code == 2000) {
-                                successNotification(ctx.res.msg);
+                            try {
+                                if (ctx && ctx.res && ctx.res.code == 2000) {
+                                    successNotification(ctx.res.msg);
+                                } else if (ctx && ctx.res) {
+                                    // 处理其他响应码
+                                    console.warn('请求响应异常:', ctx.res);
+                                }
+                            } catch (error) {
+                                console.error('afterSubmit处理错误:', error);
                             }
                         },
                     },

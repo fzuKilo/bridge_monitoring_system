@@ -1438,7 +1438,324 @@
                 ]
             }
         ],
+
         "menu_button": [],
+        "menu_field": []
+    },
+    {
+        "name": "健康监控",
+        "icon": "iconfont icon-ico_shuju",
+        "sort": 4,
+        "is_link": false,
+        "is_catalog": true,
+        "web_path": "/health_monitoring",
+        "component": "",
+        "component_name": "",
+        "status": true,
+        "cache": false,
+        "visible": true,
+        "parent": null,
+        "children": [
+            {
+                "name": "实时监测",
+                "icon": "iconfont icon-ico_shuju",
+                "sort": 1,
+                "is_link": false,
+                "is_catalog": false,
+                "web_path": "/Real-time_monitoring",
+                "component": "system/monitoring/monitoring",
+                "component_name": "monitoring",
+                "status": true,
+                "cache": false,
+                "visible": true,
+                "parent": null,
+                "children": [],
+                "menu_button": [],
+                "menu_field": []
+            }
+        ],
+        "menu_button": [],
+        "menu_field": []
+    },
+    {
+    "name": "设备管理",
+    "icon": "iconfont icon-zhongduancanshu",
+    "sort": 5,
+    "is_link": false,
+    "is_catalog": true,
+    "web_path": "/device_management",
+    "component": "",
+    "component_name": "",
+    "status": true,
+    "cache": false,
+    "visible": true,
+    "parent": null,
+    "children": [
+        {
+            "name": "传感器类型",
+            "icon": "iconfont icon-shuxing",
+            "sort": 1,
+            "is_link": false,
+            "is_catalog": false,
+            "web_path": "/sensortype",
+            "component": "system/sensortype/index",
+            "component_name": "sensortype",
+            "status": true,
+            "cache": false,
+            "visible": true,
+            "parent": null,
+            "children": [],
+            "menu_button": [
+                {
+                    "name": "查询",
+                    "value": "sensortype:Search",
+                    "api": "/api/system/sensortype/",
+                    "method": 0  
+                },
+                {
+                    "name": "新增",
+                    "value": "sensortype:Create",
+                    "api": "/api/system/sensortype/",
+                    "method": 1 
+                },
+                {
+                    "name": "编辑",
+                    "value": "sensortype:Update",
+                    "api": "/api/system/sensortype/{id}/",
+                    "method": 2  
+                },
+                {
+                    "name": "删除",
+                    "value": "sensortype:Delete",
+                    "api": "/api/system/sensortype/{id}/",
+                    "method": 3
+                }
+            ],
+            "menu_field": []
+        },
+        {
+            "name": "传感器信息",
+            "icon": "iconfont icon-dongtai",
+            "sort": 2,
+            "is_link": false,
+            "is_catalog": false,
+            "web_path": "/sensor",
+            "component": "system/sensor/index",
+            "component_name": "sensor",
+            "status": true,
+            "cache": false,
+            "visible": true,
+            "parent": null,
+            "children": [],
+            "menu_button": [
+                {
+                    "name": "查询",
+                    "value": "sensor:Search",
+                    "api": "/api/system/sensor/",
+                    "method": 0 
+                },
+                {
+                    "name": "新增",
+                    "value": "sensor:Create",
+                    "api": "/api/system/sensor/",
+                    "method": 1 
+                },
+                {
+                    "name": "编辑",
+                    "value": "sensor:Update",
+                    "api": "/api/system/sensor/{id}/",
+                    "method": 2  
+                },
+                {
+                    "name": "删除",
+                    "value": "sensor:Delete",
+                    "api": "/api/system/sensor/{id}/",
+                    "method": 3  
+                }
+            ],
+            "menu_field": []
+        },
+        {
+            "name": "传感器阈值",
+            "icon": "iconfont icon-quanxian",
+            "sort": 3,
+            "is_link": false,
+            "is_catalog": false,
+            "web_path": "/threshold",
+            "component": "system/threshold/index",
+            "component_name": "threshold",
+            "status": true,
+            "cache": false,
+            "visible": true,
+            "parent": null,
+            "children": [],
+            "menu_button": [
+                {
+                    "name": "查询",
+                    "value": "threshold:Search",
+                    "api": "/api/system/threshold/",
+                    "method": 0  
+                },
+                {
+                    "name": "新增",
+                    "value": "threshold:Create",
+                    "api": "/api/system/threshold/",
+                    "method": 1  
+                },
+                {
+                    "name": "编辑",
+                    "value": "threshold:Update",
+                    "api": "/api/system/threshold/{id}/",
+                    "method": 2 
+                },
+                {
+                    "name": "删除",
+                    "value": "threshold:Delete",
+                    "api": "/api/system/threshold/{id}/",
+                    "method": 3  
+                },
+                {
+                    "name": "导入",
+                    "value": "threshold:Import",
+                    "api": "/api/system/threshold/import_data/",
+                    "method": 1  
+                },
+                {
+                    "name": "导出",
+                    "value": "threshold:Export",
+                    "api": "/api/system/threshold/export_data/",
+                    "method": 1  
+                }
+            ],
+            "menu_field": []
+        }
+    ],
+    "menu_button": [],
+    "menu_field": []
+},
+{
+        "name": "项目管理",
+        "icon": "iconfont icon-fuwenbenkuang",
+        "sort": 6,
+        "is_link": false,
+        "is_catalog": true,
+        "web_path": "/project_management",
+        "component": "",
+        "component_name": "",
+        "status": true,
+        "cache": false,
+        "visible": true,
+        "parent": null,
+        "children": [
+            {
+                "name": "项目信息",
+                "icon": "iconfont icon-zhongduancanshuchaxun",
+                "sort": 1,
+                "is_link": false,
+                "is_catalog": false,
+                "web_path": "/projectinformation",
+                "component": "system/project/index",
+                "component_name": "project",
+                "status": true,
+                "cache": false,
+                "visible": true,
+                "parent": null,
+                "children": [],
+                "menu_button": [],
+                "menu_field": []
+            },
+            {
+                "name": "项目档案库",
+                "icon": "iconfont icon-chaifenlie",
+                "sort": 2,
+                "is_link": false,
+                "is_catalog": false,
+                "web_path": "/projectarchives",
+                "component": "system/projectarchives/index",
+                "component_name": "projectarchives",
+                "status": true,
+                "cache": false,
+                "visible": true,
+                "parent": null,
+                "children": [],
+                "menu_button": [
+                    {
+                        "name": "上传",
+                        "value": "archive:import",
+                        "api": "/api/system/ProjectArchives/import_data/",
+                        "method": 1
+                    },
+                    {
+                        "name": "下载",
+                        "value": "archive:download",
+                        "api": "/api/system/ProjectArchives/{id}/download/",
+                        "method": 0
+                    },
+                    {
+                        "name": "删除",
+                        "value": "archive:delete",
+                        "api": "/api/system/ProjectArchives/{id}/",
+                        "method": 3
+                    },
+                    {
+                        "name": "添加",
+                        "value": "archive:add",
+                        "api": "/api/system/ProjectArchives/",
+                        "method": 1
+                    }
+                ],
+                "menu_field": []
+            }
+        ],
+        "menu_button": [],
+        "menu_field": []
+    },
+     {
+        "name": "统计报表",
+        "icon": "iconfont icon-putong",
+        "sort": 7,
+        "is_link": false,
+        "is_catalog": true,
+        "web_path": "/Statisticalreport",
+        "component": "system/Statistical report/index",
+        "component_name": "statistical-report",
+        "status": true,
+        "cache": false,
+        "visible": true,
+        "parent": null,
+        "children": [],
+        "menu_button": [
+            {
+                "name": "添加",
+                "value": "statisticalreport:Create",
+                "api": "/api/system/Statisticalreport/",
+                "method": 1
+            },
+            {
+                "name": "编辑",
+                "value": "statisticalreport:Update",
+                "api": "/api/system/Statisticalreport/{id}",
+                "method": 2
+            },
+            {
+                "name": "删除",
+                "value": "statisticalreport:Delete",
+                "api": "/api/system/Statisticalreport/{id}",
+                "method": 3
+            },
+            {
+                "name": "导入",
+                "value": "statisticalreport:Import",
+                "api": "/api/system/Statisticalreport/",
+                "method": 1
+            },
+            {
+                "name": "导出",
+                "value": "statisticalreport:Export",
+                "api": "/api/system/Statisticalreport/export_data/",
+                "method": 1
+            }
+        ],
         "menu_field": []
     }
 ]

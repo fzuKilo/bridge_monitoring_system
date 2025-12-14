@@ -285,7 +285,7 @@ onMounted(() => {
 					letter-spacing: 3px;
 					animation: logoAnimation 0.3s ease;
 					animation-delay: 0.3s;
-					color: var(--el-text-color-primary);
+					color: #ffd66f;
 				}
 
 				.login-right-warp-main-form {
@@ -344,7 +344,7 @@ onMounted(() => {
 
 		p {
 			font-size: 14px;
-			color: rgba(0, 0, 0, 0.5);
+			color: #ffd66f;
 		}
 
 		a {

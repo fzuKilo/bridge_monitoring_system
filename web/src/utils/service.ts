@@ -41,7 +41,20 @@ function createService() {
 	});
 	// 请求拦截
 	service.interceptors.request.use(
-		(config) => config,
+		(config) => {
+			// 获取token并添加到请求头
+			const token = Session.get('token');
+			console.log('当前token:', token);
+			
+			if (token != null) {
+				// @ts-ignore
+				config.headers.Authorization = 'JWT ' + token;
+				console.log('设置认证头:', config.headers.Authorization);
+			} else {
+				console.warn('请求未携带token，可能导致认证失败:', config.url);
+			}
+			return config;
+		},
 		(error) => {
 			// 发送失败
 			console.log(error);
@@ -215,8 +228,8 @@ export const downloadFile = function ({ url, params, method, filename = '文件�
 		// headers: {Accept: 'application/vnd.openxmlformats-officedocument'}
 	}).then((res: any) => {
 		// console.log(res.headers['content-type']); // 根据content-type不同来判断是否异步下载
-		// if (res.headers && res.headers['Content-type'] === 'application/json') return successMessage('导入任务已创建，请前往‘下载中心’等待下载');
-		if (res.headers['content-type'] === 'application/json') return successMessage('导入任务已创建，请前往‘下载中心’等待下载');
+		// if (res.headers && res.headers['Content-type'] === 'application/json') return successMessage('导入任务已创建，请前往"下载中心"等待下载');
+		if (res.headers['content-type'] === 'application/json') return successMessage('导入任务已创建，请前往"下载中心"等待下载');
 		const xlsxName = window.decodeURI(res.headers['content-disposition'].split('=')[1])
 		const fileName = xlsxName || `${filename}.xlsx`
 		if (res) {

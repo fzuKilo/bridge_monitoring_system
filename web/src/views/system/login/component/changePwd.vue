@@ -255,7 +255,7 @@ export default defineComponent({
 		cursor: pointer;
 
 		&:hover {
-			color: #909399;
+			color: #ffd66f;
 		}
 	}
 

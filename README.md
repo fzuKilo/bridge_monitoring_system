@@ -1,175 +1,166 @@
-# Django-Vue3-Admin
 
-[![img](https://img.shields.io/badge/license-MIT-blue.svg)](https://gitee.com/huge-dream/django-vue3-admin/blob/master/LICENSE)  [![img](https://img.shields.io/badge/python-%3E=3.7.x-green.svg)](https://python.org/)  [![PyPI - Django Version badge](https://img.shields.io/badge/django%20versions-3.2-blue)](https://docs.djangoproject.com/zh-hans/3.2/) [![img](https://img.shields.io/badge/node-%3E%3D%2012.0.0-brightgreen)](https://nodejs.org/zh-cn/) [![img](https://gitee.com/huge-dream/django-vue3-admin/badge/star.svg?theme=dark)](https://gitee.com/huge-dream/django-vue3-admin)
+# 桥梁健康监测系统 (Bridge Health Monitoring System)
 
-[preview](https://demo.dvadmin.com) | [Official website document](https://www.django-vue-admin.com) | [qq group](https://qm.qq.com/cgi-bin/qm/qr?k=fOdnHhC8DJlRHGYSnyhoB8P5rgogA6Vs&jump_from=webapi) | [community](https://bbs.django-vue-admin.com) | [plugins market](https://bbs.django-vue-admin.com/plugMarket.html) | [Github](https://github.com/liqianglog/django-vue-admin)
+[![license-MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-💡 **「About」**
+本系统基于开源框架 Dvadmin（django-vue3-admin）二次开发，面向桥梁结构健康监测场景，集成实时传感器采集、预警机制、三维模型可视化（BIM）与数据大屏展示，适用于桥梁运维、监测与管理工作。
 
-It is a completely open-source rapid development platform, provided free for personal use and authorized for group use.
-Django-Vue3-Admin is a comprehensive basic development platform based on the RBAC (Role-Based Access Control) model for permission control, with column-level granularity. It follows a frontend-backend separation architecture, with Django and Django Rest Framework used for the backend, and Vue3, Composition API, TypeScript, Vite, and Element Plus used for the frontend.
+说明：项目代码部分来源于“福州大学智能建造本科优秀毕业设计”，并在此基础上进行了功能扩展与工程化改造。
 
+关键功能：实时监测与告警、传感器与阈值管理、项目档案与资料管理、BIM 三维模型可视化、统计报表、大屏展示与权限精细化控制（基于 Dvadmin 的 RBAC）。
 
-## framework introduction
+**技术栈（核心）**
+- 前端：Vue 3 + TypeScript + Vite + Element Plus + Pinia
+- 后端：Django 4 + Django REST Framework + Celery
+- 数据库：MySQL 8（推荐）
+- 可视化：BIMFace（轻量模型加载）、DataEase（大屏展示）
 
-💡 [django-vue3-admin](https://gitee.com/huge-dream/django-vue3-admin.git) Is a set of all open source rapid development platform, no reservation for individuals and enterprises free use.
+## 项目概述
 
-* 🧑‍🤝‍🧑Front-end adoption Vue3+TS+pinia+fastcrud。
-* 👭The backend uses the Python language Django framework as well as the powerful[Django REST Framework](https://pypi.org/project/djangorestframework)。
-* 👫Permission authentication use[Django REST Framework SimpleJWT](https://pypi.org/project/djangorestframework-simplejwt)，Supports the multi-terminal authentication system.
-* 👬Support loading dynamic permission menu, multi - way easy permission control.
-* 👬Enhanced Column Permission Control, with granularity down to each column.
-* 💏Special thanks: [vue-next-admin](https://lyt-top.gitee.io/vue-next-admin-doc-preview/).
-* 💡Special thanks:[jetbrains](https://www.jetbrains.com/) To provide a free IntelliJ IDEA license for this open source project.
+本项目是在开源框架 Dvadmin（django-vue3-admin）基础上进行二次开发的桥梁健康监测管理平台，目标是通过实时数据采集、三维模型可视化与多维数据分析提升桥梁运维效率与安全性。系统采用前后端分离架构，集成 BIM 轻量化引擎与数据大屏展示能力，便于运维人员快速定位问题并决策。
 
-## Online experience
+## 技术架构（基于 Dvadmin）
 
-👩‍👧‍👦👩‍👧‍👦 demo address:[https://demo.dvadmin.com](https://demo.dvadmin.com)
+- 框架基线：复用 Dvadmin 的权限与模块体系，基于 Vue3 + TypeScript（前端）和 Django + DRF（后端）构建。
+- 前端：采用 Vue Router 管理路由，Pinia 做状态管理，Element Plus 作为 UI 组件库，使用 Fast-crud 提高 CRUD 页面开发效率。
+- 三维建模：通过 BIMFace 集成轻量化模型加载与交互（漫游、剖切等），采用 viewToken 方式鉴权（需定期刷新）。
+- 后端：基于 Django 与 DRF 提供标准化 API，使用 Dvadmin 内置用户/日志/权限模块进行扩展，使用 Celery 处理异步任务和告警推送。
+- 权限：采用 RBAC 模型（Dvadmin），支持菜单、接口与字段级别的精细权限控制。
 
-* demo account：superadmin
+## 核心功能（扩展自 Dvadmin）
 
-* demo password：admin123456
+1. 数据管理：通过 Fast-crud 快速生成“传感器类型”“监测点信息”等管理页面，支持批量导入/导出。
+2. 实时采集与预警：支持传感器入网、阈值配置与异常告警，告警规则可在后台动态配置并通过消息中心通知。
+3. 可视化：集成 BIMFace 三维模型与 DataEase 大屏，使模型与监测数据联动展示。
+4. 权限与审计：支持多级角色、按钮级权限和字段级显示控制，记录操作日志便于回溯。
+5. 项目档案：管理项目文档、工点资料与影像，便于运维资料检索与归档。
 
-👩‍👦‍👦docs:[https://django-vue-admin.com](https://django-vue-admin.com)
+## 部署与运行（补充说明）
 
-## communication
+环境依赖（建议）
 
-* Communication community:[click here](https://bbs.django-vue-admin.com)👩‍👦‍👦
+ - Node.js >= 16.x（前端）
+ - Python >= 3.9（后端）
+ - MySQL >= 8.0（推荐）
+ - Django 4.x
 
-* plugins market:[click here](https://bbs.django-vue-admin.com/plugMarket.html)👩‍👦‍👦
-
-## source code url:
-
-gitee(Main push)：[https://gitee.com/huge-dream/django-vue3-admin](https://gitee.com/huge-dream/django-vue3-admin)👩‍👦‍👦
-
-github：[https://github.com/huge-dream/django-vue3-admin](https://github.com/huge-dream/django-vue3-admin)👩‍👦‍👦
-
-## core function
-
-1. 👨‍⚕️Menu Management: Configure system menus, operation permissions, button permission flags, backend interface permissions, etc.
-2. 🧑‍⚕️Department Management: Configure system organizational structure (company, department, role).
-3. 👩‍⚕️Role Management: Role menu permission assignment, data permission assignment, set role-based data scope permissions by department.
-4. 🧑‍🎓Button Permission Control: Authorize role-specific button permissions and interface permissions, enabling authorization of data scope for each interface.
-5. 🧑‍🎓Field Column Permission Control: Authorize page field display permissions, specifically for the display permissions of a certain column.
-6. 👨‍🎓User Management: Users are system operators, and this function is mainly used for system user configuration.
-7. 👬API Whitelist: Configure interfaces that do not require permission verification.
-8. 🧑‍🔧Dictionary Management: Maintain frequently used and relatively fixed data in the system.
-9. 🧑‍🔧Region Management: Manage provinces, cities, counties, and districts.
-10. 📁File Management: Unified management of all files, images, etc., on the platform.
-11. 🗓️Operation Logs: Record and query logs for normal system operations and exceptional system information.
-12. 🔌[Plugin Market](https://bbs.django-vue-admin.com/plugMarket.html): Applications and plugins developed based on the Django-Vue-Admin framework.
-
-## plugins market 🔌
-
-Updating...
-
-## Repository Branch Explanation 💈
-Main Branch: master (stable version)
-Development Branch: develop
-
-## before start project you need:
-
-~~~
-Python >= 3.11.0 (Minimum version 3.9+)
-Node.js >= 16.0
-Mysql >= 8.0 (Optional, default database: SQLite3, supports 5.7+, recommended version: 8.0)
-Redis (Optional, latest version)
-~~~
-
-## frontend♝
+后端部署要点：
 
 ```bash
-# clone code
-git clone https://gitee.com/huge-dream/django-vue3-admin.git
-
-# enter code dir
-cd web
-
-# install dependence
-npm install yarn
-yarn install --registry=https://registry.npm.taobao.org
-
-# Start service
-yarn run dev
-# Visit http://localhost:8080 in your browser
-# Parameters such as boot port can be configured in the #.env.development file
-# Build the production environment
-# yarn run build
+cd backend
+cp conf/env.example.py conf/env.py
+# 编辑 conf/env.py 填写数据库与 Redis 地址等
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py makemigrations && python manage.py migrate
+python manage.py init        # 初始化基础数据
+python manage.py init_area   # 初始化省市区数据（可选）
+python manage.py runserver 0.0.0.0:8000
 ```
 
-## backend💈
+前端启动要点：
 
-~~~bash
-1. enter code dir cd backend
-2. copy ./conf/env.example.py to ./conf dir，rename as env.py
-3. in env.py configure database information
- mysql database recommended version: 8.0
- mysql database character set: utf8mb4
-4. install pip dependence
- pip3 install -r requirements.txt
-5. Execute the migration command:
- python3 manage.py makemigrations
- python3 manage.py migrate
-6. Initialization data
- python3 manage.py init
-7. Initialize provincial, municipal and county data:
- python3 manage.py init_area
-8. start backend
- python3 manage.py runserver 0.0.0.0:8000
-or uvicorn :
-  uvicorn application.asgi:application --port 8000 --host 0.0.0.0 --workers 8
-~~~
+```bash
+cd web
+pnpm install # 或者 yarn install
+pnpm run dev
+# 访问 http://localhost:8080
+```
 
-### visit backend swagger
+Docker 一键部署（示例）：
 
-* visit url：[http://localhost:8080](http://localhost:8080) (The default address is this one. If you want to change it, follow the configuration file)
-* account：`superadmin` password：`admin123456`
-
-### docker-compose
-
-~~~shell
+```bash
 docker-compose up -d
-# Initialize backend data (first execution only)
-docker exec -ti dvadmin3-django bash
-python manage.py makemigrations 
-python manage.py migrate
-python manage.py init_area
-python manage.py init
+# 首次初始化（容器内执行）
+docker exec -ti <backend-container> bash
+python manage.py makemigrations && python manage.py migrate
+python manage.py init_area && python manage.py init
 exit
+```
 
-frontend url：http://127.0.0.1:8080
-backend url：http://127.0.0.1:8080/api
-# Change 127.0.0.1 to your own public ip address on the server
-account：`superadmin` password：`admin123456`
+## 项目结构（概览）
 
-# docker-compose stop
-docker-compose down
-#  docker-compose restart
-docker-compose restart
-#  docker-compose on start build
-docker-compose up -d --build
-~~~
+- `web/`：前端（Vue3）
+- `backend/`：后端（Django）
+- `docker_env/`：容器与部署相关配置
+- `docker-compose.yml`：一键部署配置
 
-## Demo screenshot✅
+如需更详细的部署脚本或运维文档，我可以继续补充。
 
-![image-01](https://foruda.gitee.com/images/1701348994587355489/1bc749e7_5074988.png)
+## 快速开始
 
-![image-02](https://foruda.gitee.com/images/1701349037811908960/80d361db_5074988.png)
+1. 克隆仓库
 
-![image-03](https://foruda.gitee.com/images/1701349224478845203/954f0a7b_5074988.png)
+```bash
+git clone https://github.com/your-username/futong-bridge-monitoring-system.git
+cd futong-bridge-monitoring-system
+```
 
-![image-04](https://foruda.gitee.com/images/1701349248928658877/64926724_5074988.png)
+2. 后端（开发模式）
 
-![image-05](https://foruda.gitee.com/images/1701349259068943299/1306ba40_5074988.png)
+```bash
+cd backend
+# 复制并修改配置
+cp conf/env.example.py conf/env.py
+# 编辑 conf/env.py 配置数据库与 Redis 等
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+python manage.py makemigrations
+python manage.py migrate
+python manage.py init        # 初始化系统数据
+python manage.py init_area   # 初始化省市区数据（可选）
+python manage.py runserver 0.0.0.0:8000
+```
 
-![image-06](https://foruda.gitee.com/images/1701349294894429495/e3b3a8cf_5074988.png)
+（或使用 uvicorn：`uvicorn application.asgi:application --host 0.0.0.0 --port 8000 --workers 8`）
 
-![image-07](https://foruda.gitee.com/images/1701350432536247561/3b26685e_5074988.png)
+3. 前端（开发模式）
 
-![image-08](https://foruda.gitee.com/images/1701350455264771992/b364c57f_5074988.png)
+```bash
+cd web
+# 推荐使用 pnpm 或 yarn
+pnpm install
+pnpm run dev
+# 访问 http://localhost:8080
+```
 
-![image-09](https://foruda.gitee.com/images/1701350479266000753/e4e4f7c5_5074988.png)
+4. 使用 Docker（可选）
 
-![image-10](https://foruda.gitee.com/images/1701350501421625746/f8dd215e_5074988.png)
+```bash
+docker-compose up -d
+# 进入容器初始化（仅首次）
+docker exec -ti <backend-container> bash
+python manage.py makemigrations && python manage.py migrate
+python manage.py init_area && python manage.py init
+exit
+```
+
+默认示例账号：`superadmin` / `admin123456`
+
+## 配置说明
+- 后端配置：`backend/conf/env.py`（从 `env.example.py` 复制并填写）
+- 前端配置：`web/.env.development`（调整 `VITE_API_URL` 指向后端）
+
+## 目录概览
+- `web/`：前端项目（Vue3）
+- `backend/`：后端项目（Django）
+- `docker_env/`：容器相关配置
+- `docker-compose.yml`：一键部署
+
+详细目录结构见仓库内各模块 README。
+
+## 部署建议
+- 生产环境建议使用 Gunicorn / Uvicorn + Nginx 进行反向代理与静态资源托管，启用 HTTPS 与安全策略。
+- 数据库与缓存建议使用独立服务（MySQL、Redis）。
+
+## 贡献与许可
+欢迎提交 Issue 或 Pull Request。项目遵循 MIT 许可证，详见 `LICENSE`。
+
+## 联系与文档
+- 本仓库基于 Dvadmin 框架开发，参考资料： https://gitee.com/huge-dream/django-vue3-admin
+- 如需对 README 进一步定制（添加部署样例、运维说明或企业化配置），请告诉我需要补充的部分。
+
+---
+（此 README 已针对本项目做简化与本地化梳理；代码部分来源于“福州大学智能建造本科优秀毕业设计”，如需保留原 Dvadmin 的完整介绍或演示截图，可另行合并。）
 
 

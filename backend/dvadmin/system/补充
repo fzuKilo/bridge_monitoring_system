@@ -1,0 +1,6 @@
+graph TD
+    Users -->|多对多| Role
+    Users -->|外键| Dept
+    Role -->|多对多| Menu
+    Role -->|多对多| MenuButton
+    Dept -->|自关联| Dept

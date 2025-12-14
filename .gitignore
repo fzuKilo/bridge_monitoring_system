@@ -1,3 +1,57 @@
+# Python
+*.pyc
+__pycache__/
+.venv/
+venv/
+env/
+myenv/
+
+# Django
+*.log
+logs/
+media/
+*.sqlite3
+db.sqlite3
+
+# Env files
+conf/env.py
+*.env
+
+# Node
+node_modules/
+web/dist/
+
+# Docker / deployment (do not upload deployment artifacts)
+docker-compose.yml
+docker_env/
+**/Dockerfile
+
+# Large / generated files
+*.sql
+*.tar.gz
+*.zip
+*.gz
+
+# Executables and build outputs
+*.exe
+*.out
+*.app
+*.bin
+
+# OS
+.DS_Store
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Ignore secrets
+*.pem
+*.key
+.env.local
 /backend/venv
 /backend/.idea
 .idea

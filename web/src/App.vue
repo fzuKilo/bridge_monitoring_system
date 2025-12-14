@@ -88,6 +88,8 @@ watch(
 	() => {
 		other.useTitle();
     other.useFavicon();
+    // 暂时注释掉WebSocket初始化逻辑
+    /* 
     if (!websocket.websocket) {
       //websockt 模块
       try {
@@ -96,6 +98,7 @@ watch(
         console.log('websocket错误');
       }
     }
+    */
 	},
 	{
 		deep: true,

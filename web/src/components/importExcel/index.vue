@@ -23,7 +23,7 @@
             <em>点击上传</em>
           </div>
           <template #tip>
-          <div  class="el-upload__tip" style="color:red">提示：仅允许导入“xls”或“xlsx”格式文件！</div>
+          <div  class="el-upload__tip" style="color:red">提示：仅允许导入"xls"或"xlsx"格式文件！</div>
           </template>
         </el-upload>
         <div>
@@ -46,9 +46,9 @@ import { request, downloadFile } from '/@/utils/service';
 import {inject,ref} from "vue";
 import { getBaseURL } from '/@/utils/baseUrl';
 import { Session } from '/@/utils/storage';
-import {  ElMessageBox } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import type { Action } from 'element-plus'
-const refreshView = inject('refreshView')
+const refreshView = inject<() => void>('refreshView')
 
 let props = defineProps({
   upload: {
@@ -123,16 +123,89 @@ const handleFileSuccess=function (response:any, file:any, fileList:any) {
     }
   }).then((response:any) => {
     loading.value = false
-    ElMessageBox.alert('导入成功', '导入完成', {
-      confirmButtonText: 'OK',
-      callback: (action: Action) => {
-        refreshView()
-      },
-    })
-  }).catch(()=>{
+    
+    // 检查响应状态和内容
+    if (response.code === 2000) {
+      // 完全成功
+      const successCount = response.data?.success || 0;
+      const totalCount = response.data?.total || successCount;
+      
+      ElMessageBox.alert(
+        `成功导入${successCount}条数据（共${totalCount}条）`,
+        '导入完成',
+        {
+          confirmButtonText: 'OK',
+          type: 'success',
+          callback: (action: Action) => {
+            if (refreshView) refreshView()
+          },
+        }
+      )
+    } else {
+      // 部分成功或全部失败
+      const successCount = response.data?.success || 0;
+      const totalCount = response.data?.total || 0;
+      const errorCount = response.data?.errors?.length || 0;
+      const skippedCount = response.data?.skipped?.length || 0;
+      
+      // 构建详细错误信息
+      let detailMessage = `导入结果：成功${successCount}条，失败${errorCount}条，跳过${skippedCount}条（共${totalCount}条）\n\n`;
+      
+      // 添加错误记录信息
+      if (errorCount > 0) {
+        detailMessage += '失败记录：\n';
+        response.data.errors.forEach((error: any, index: number) => {
+          detailMessage += `第${error.row}行：${error.error}\n`;
+          // 限制显示的错误数量
+          if (index >= 4 && response.data.errors.length > 5) {
+            detailMessage += `...以及其他${response.data.errors.length - 5}条错误记录\n`;
+            return false;
+          }
+        });
+      }
+      
+      // 添加跳过记录信息
+      if (skippedCount > 0) {
+        detailMessage += '\n跳过记录：\n';
+        response.data.skipped.forEach((skipped: any, index: number) => {
+          detailMessage += `第${skipped.row}行：${skipped.reason}\n`;
+          // 限制显示的跳过记录数量
+          if (index >= 4 && response.data.skipped.length > 5) {
+            detailMessage += `...以及其他${response.data.skipped.length - 5}条跳过记录\n`;
+            return false;
+          }
+        });
+      }
+      
+      ElMessageBox.alert(
+        detailMessage, 
+        '导入完成（有部分数据未导入）', 
+        {
+          confirmButtonText: 'OK',
+          type: 'warning',
+          callback: (action: Action) => {
+            if (refreshView) refreshView()
+          },
+        }
+      )
+    }
+  }).catch((error: any) => {
     loading.value = false
+    // 处理导入请求失败的情况
+    let errorMessage = '导入失败';
+    if (error.response && error.response.data) {
+      errorMessage = error.response.data.msg || '导入过程中发生错误';
+    }
+    
+    ElMessageBox.alert(
+      errorMessage,
+      '导入错误',
+      {
+        confirmButtonText: 'OK',
+        type: 'error'
+      }
+    )
   })
-
 }
 // 提交上传文件
 const submitFileForm=function () {
